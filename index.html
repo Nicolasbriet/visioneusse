@@ -109,6 +109,12 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .regles { font-size: 13px; color: var(--champagne); line-height: 1.55; }
 .regles b { color: var(--ivoire); font-weight: 500; }
 canvas.eclats { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+.defi { background: linear-gradient(180deg, rgba(139,30,50,.75), rgba(74,12,23,.75)); border: 1.5px solid var(--cuivre);
+  border-radius: 28px; padding: 30px 24px; text-align: center; position: relative; overflow: hidden; }
+.defi::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 30%, rgba(255,244,234,.18) 50%, transparent 70%); animation: reflet 4.2s ease-in-out 1s infinite; pointer-events: none; }
+.defi .texte { font-weight: 300; font-size: 23px; line-height: 1.45; }
+.bouton.fait { background: var(--metal); color: var(--noir); }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -120,7 +126,7 @@ canvas.eclats { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 <script>
 'use strict';
 const app = document.getElementById('app');
-const CLE = 'piment-dossier', CLE_CODE = 'piment-code', CLE_FAITES = 'piment-faites';
+const CLE = 'piment-dossier', CLE_DEFI = 'piment-defi', CLE_ATTENTE = 'piment-attente', CLE_CODE = 'piment-code', CLE_FAITES = 'piment-faites';
 const stock = {
   lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   ecrire(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} },
@@ -214,7 +220,7 @@ function verrou(fragment, erreur) {
       const d = await PimentDossier.dechiffrer(fragment, code);
       if (retenir.checked) stock.ecrire(CLE_CODE, code);
       champ.blur();
-      dossier(d, fragment);
+      afficher(d, fragment);
     } catch (e) {
       msg.textContent = 'Ce n’est pas le bon code.';
       vibrer(80);
@@ -315,26 +321,76 @@ function dossier(d, fragment) {
     el('p', {}, el('b', {}, '« Stop » '), 'arrête le jeu immédiatement, pour l’un comme pour l’autre.'),
     el('p', {}, 'Le secret concerne les objectifs du jeu, jamais le consentement.'),
   )));
+  const versDefi = lienVers(CLE_DEFI, 'Mon dernier défi');
+  if (versDefi) { versDefi.style.marginTop = '22px'; pile.append(versDefi); }
   pile.append(cascade(el('button', { class: 'secondaire', type: 'button', style: 'margin-top:22px', onclick: () => {
     stock.ecrire(CLE_CODE, null); clearInterval(minuterie); verrou(fragment);
   } }, 'Fermer et oublier le code')));
+}
+
+// Chaque type est rangé à part : un défi n'efface pas le dossier de mission en cours.
+function afficher(d, fragment) {
+  stock.ecrire(d.type === 'defi' ? CLE_DEFI : CLE, fragment);
+  stock.ecrire(CLE_ATTENTE, null);
+  window.scrollTo(0, 0);
+  if (d.type === 'defi') defi(d, fragment); else dossier(d, fragment);
+}
+
+async function ouvrir(fragment) {
+  const code = stock.lire(CLE_CODE);
+  if (code) {
+    try { return afficher(await PimentDossier.dechiffrer(fragment, code), fragment); } catch (e) { stock.ecrire(CLE_CODE, null); }
+  }
+  verrou(fragment);
+}
+
+function lienVers(cle, texte) {
+  const f = stock.lire(cle);
+  return f ? cascade(el('button', { class: 'secondaire', type: 'button', onclick: () => ouvrir(f) }, texte)) : null;
+}
+
+function defi(d, fragment) {
+  app.replaceChildren(); rang = 0; clearInterval(minuterie);
+  const cleFait = CLE_FAITES + ':' + fragment.slice(1, 23);
+  let fait = stock.lire(cleFait) === '1';
+  const quand = new Date(d.quand);
+  const heure = quand.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const jour = new Date().toDateString() === quand.toDateString() ? '' : quand.toLocaleDateString('fr-FR', { weekday: 'long' }) + ' ';
+  const pile = el('div', { class: 'pile' });
+  app.append(pile);
+  pile.append(cascade(el('div', { class: 'centre' },
+    el('div', { class: 'surtitre' }, 'Piment · Défi spontané'),
+    el('h1', {}, 'Pour toi'),
+    el('p', { class: 'doux', style: 'margin-top:4px' }, 'Reçu ' + jour + 'à ' + heure + (d.lieu ? ' · ' + d.lieu : '')),
+    el('div', { class: 'tampon' }, 'DÉFI'),
+  )));
+  setTimeout(() => vibrer(30), 650);
+  pile.append(cascade(el('div', { class: 'defi' }, el('p', { class: 'texte' }, d.texte))));
+  const bouton = el('button', { class: 'bouton', type: 'button' });
+  const maj = () => { bouton.classList.toggle('fait', fait); bouton.textContent = fait ? 'Défi relevé' : 'J’ai relevé le défi'; };
+  bouton.addEventListener('click', () => {
+    fait = !fait; stock.ecrire(cleFait, fait ? '1' : null); maj();
+    if (fait) { const r = bouton.getBoundingClientRect(); eclats(r.left + r.width / 2, r.top, 70, 1.3); vibrer([20, 40, 20]); }
+  });
+  maj();
+  pile.append(cascade(bouton));
+  pile.append(cascade(el('p', { class: 'doux centre', style: 'font-size:13px' },
+    'Pas envie, pas le moment ? Tu peux le laisser passer, sans te justifier.')));
+  const versDossier = lienVers(CLE, 'Mon dossier en cours');
+  if (versDossier) pile.append(versDossier);
 }
 
 // ── Démarrage : le dossier vient du lien, sinon du dernier reçu ──
 async function demarrer() {
   let fragment = location.hash.slice(1);
   if (fragment) {
-    stock.ecrire(CLE, fragment);
+    stock.ecrire(CLE_ATTENTE, fragment);
     // Le contenu ne reste pas dans l'historique ni dans l'adresse affichée.
     history.replaceState(null, '', location.pathname);
-  } else fragment = stock.lire(CLE);
-  if (!fragment) return vide('Ton dossier arrivera par SMS au début de la prochaine partie.');
+  } else fragment = stock.lire(CLE_ATTENTE) || stock.lire(CLE) || stock.lire(CLE_DEFI);
+  if (!fragment) return vide('Tes dossiers et tes défis arriveront ici, par SMS.');
   if (!(window.crypto && crypto.subtle && window.DecompressionStream)) return vide('Ce navigateur est trop ancien : mets ton téléphone à jour pour ouvrir le dossier.');
-  const code = stock.lire(CLE_CODE);
-  if (code) {
-    try { return dossier(await PimentDossier.dechiffrer(fragment, code), fragment); } catch (e) { stock.ecrire(CLE_CODE, null); }
-  }
-  verrou(fragment);
+  ouvrir(fragment);
 }
 addEventListener('hashchange', demarrer);
 demarrer();
