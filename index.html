@@ -337,7 +337,10 @@ function nouvelleVersion() {
 
 // Chaque type est rangé à part : un défi n'efface pas le dossier de mission en cours.
 function afficher(d, fragment) {
-  stock.ecrire(d.type === 'defi' ? CLE_DEFI : CLE, fragment);
+  stock.ecrire(rangement(d), fragment);
+  // Réparation : ce contenu ne doit pas rester rangé dans l'autre case.
+  const autre = rangement(d) === CLE ? CLE_DEFI : CLE;
+  if (stock.lire(autre) === fragment) stock.ecrire(autre, null);
   stock.ecrire(CLE_DERNIER, fragment);
   stock.ecrire(CLE_ATTENTE, null);
   try { sessionStorage.removeItem('piment-recharge'); } catch (e) {}
@@ -347,6 +350,8 @@ function afficher(d, fragment) {
   else nouvelleVersion();
 }
 
+const rangement = (d) => d.type === 'defi' ? CLE_DEFI : CLE;
+
 async function ouvrir(fragment) {
   const code = stock.lire(CLE_CODE);
   if (code) {
@@ -355,9 +360,23 @@ async function ouvrir(fragment) {
   verrou(fragment);
 }
 
+// Bouton vers le dernier dossier ou le dernier défi. Il vérifie en douce que le contenu rangé
+// est bien du bon type (une ancienne version de la page rangeait les défis avec les dossiers).
 function lienVers(cle, texte) {
   const f = stock.lire(cle);
-  return f ? cascade(el('button', { class: 'secondaire', type: 'button', onclick: () => ouvrir(f) }, texte)) : null;
+  if (!f) return null;
+  const b = cascade(el('button', { class: 'secondaire', type: 'button', onclick: () => ouvrir(f) }, texte));
+  const code = stock.lire(CLE_CODE);
+  if (code) PimentDossier.dechiffrer(f, code).then((d) => {
+    if (rangement(d) !== cle) { stock.ecrire(cle, null); b.remove(); }
+  }).catch(() => {});
+  return b;
+}
+
+function boutonOublier(fragment) {
+  return cascade(el('button', { class: 'secondaire', type: 'button', style: 'margin-top:22px', onclick: () => {
+    stock.ecrire(CLE_CODE, null); clearInterval(minuterie); verrou(fragment);
+  } }, 'Fermer et oublier le code'));
 }
 
 function defi(d, fragment) {
@@ -389,6 +408,7 @@ function defi(d, fragment) {
     'Pas envie, pas le moment ? Tu peux le laisser passer, sans te justifier.')));
   const versDossier = lienVers(CLE, 'Mon dossier en cours');
   if (versDossier) pile.append(versDossier);
+  pile.append(boutonOublier(fragment));
 }
 
 // ── Démarrage : le dossier vient du lien, sinon du dernier reçu ──
