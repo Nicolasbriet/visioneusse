@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0A0A0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dossier">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="manifest" href="manifest.json">
+<title>Dossier</title>
+<style>
+@font-face { font-family: M; font-weight: 300; src: url(fonts/montserrat_light.ttf); }
+@font-face { font-family: M; font-weight: 400; src: url(fonts/montserrat_regular.ttf); }
+@font-face { font-family: M; font-weight: 500; src: url(fonts/montserrat_medium.ttf); }
+@font-face { font-family: M; font-weight: 600; src: url(fonts/montserrat_semibold.ttf); }
+:root {
+  --noir: #0A0A0D; --bordeaux: #8B1E32; --bijou: #7A1628; --profond: #4A0C17;
+  --or: #E5B89B; --cuivre: #C58B6B; --cuivre-sombre: #8C583A;
+  --ivoire: #F5F2F0; --champagne: #A89F9C; --verre: rgba(18,13,16,.72); --verre-sombre: rgba(26,18,21,.8);
+  --metal: linear-gradient(135deg, var(--or), var(--cuivre), var(--cuivre-sombre));
+  --ressort: cubic-bezier(.34, 1.56, .64, 1);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: M, -apple-system, sans-serif; color: var(--ivoire); background: var(--noir);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+.fond { position: fixed; inset: 0; z-index: -1; background:
+  linear-gradient(180deg, rgba(8,8,10,.85) 0%, rgba(26,5,10,.5) 50%, rgba(8,8,10,.9) 100%), url(fond.jpg) center / cover; }
+main { max-width: 480px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 28px) 16px calc(env(safe-area-inset-bottom) + 28px); }
+.surtitre { font-size: 11px; font-weight: 500; letter-spacing: .28em; text-transform: uppercase; color: var(--champagne); }
+h1 { font-weight: 300; font-size: 26px; letter-spacing: .16em; text-transform: uppercase; margin: 6px 0 0; }
+.or { color: var(--or); }
+.verre { background: var(--verre); border: 1px solid rgba(140,88,58,.45); border-radius: 24px; padding: 22px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.pile > * + * { margin-top: 14px; }
+.centre { text-align: center; }
+p { margin: 0; line-height: 1.5; }
+.doux { color: var(--champagne); font-size: 14px; }
+
+/* Apparition en cascade, avec un léger dépassement */
+.entree { opacity: 0; animation: entree .7s var(--ressort) forwards; }
+@keyframes entree { from { opacity: 0; transform: translateY(28px) scale(.94); } to { opacity: 1; transform: none; } }
+
+/* Halo qui respire */
+.icone { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(180deg, var(--bordeaux), var(--profond)); border: 1px solid var(--cuivre);
+  animation: respire 2.6s ease-in-out infinite alternate; }
+@keyframes respire { from { box-shadow: 0 0 10px rgba(229,184,155,.15); } to { box-shadow: 0 0 34px rgba(229,184,155,.45); } }
+.icone svg { width: 28px; height: 28px; stroke: var(--or); fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Boutons bijou élastiques */
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.bouton { position: relative; overflow: hidden; display: block; width: 100%; height: 56px; border-radius: 28px;
+  background: linear-gradient(180deg, var(--bordeaux), var(--bijou), var(--profond)); border: 1.5px solid var(--cuivre);
+  font-weight: 600; font-size: 13px; letter-spacing: .2em; text-transform: uppercase;
+  transition: transform .45s var(--ressort); }
+.bouton:active { transform: scale(.93); transition: transform .08s; }
+.bouton::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 30%, rgba(255,244,234,.3) 50%, transparent 70%);
+  animation: reflet 3.6s ease-in-out .4s infinite; }
+@keyframes reflet { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
+.secondaire { display: block; width: 100%; height: 50px; border-radius: 25px; border: 1px solid rgba(197,139,107,.6);
+  color: var(--or); font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase;
+  transition: transform .45s var(--ressort); }
+.secondaire:active { transform: scale(.95); transition: transform .08s; }
+
+/* Saisie du code */
+.champ { width: 100%; height: 56px; border-radius: 18px; border: 1px solid var(--cuivre-sombre); background: var(--verre-sombre);
+  color: var(--ivoire); font: 500 20px M, sans-serif; letter-spacing: .2em; text-align: center; outline: none; }
+.champ:focus { border-color: var(--or); box-shadow: 0 0 0 3px rgba(229,184,155,.15); }
+.secoue { animation: secoue .45s; }
+@keyframes secoue { 20% { transform: translateX(-12px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(3px); } }
+.case { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; color: var(--champagne); }
+.case input { accent-color: var(--cuivre); width: 18px; height: 18px; }
+.erreur { color: #E07A6E; font-size: 13px; min-height: 18px; }
+
+/* Tampon qui s'écrase */
+.tampon { display: inline-block; margin: 12px 0 6px; padding: 6px 14px; border: 2px solid #C4566B; border-radius: 6px; color: #C4566B;
+  font-weight: 600; letter-spacing: .3em; font-size: 14px; transform: rotate(-8deg); opacity: 0;
+  animation: tampon .55s var(--ressort) .35s forwards; }
+@keyframes tampon { 0% { opacity: 0; transform: rotate(-8deg) scale(2.4); } 60% { opacity: 1; } 100% { opacity: 1; transform: rotate(-8deg) scale(1); } }
+
+.chrono { font-weight: 300; font-size: 40px; letter-spacing: .06em; margin: 6px 0; font-variant-numeric: tabular-nums; }
+
+/* Cartes de mission */
+.mission { position: relative; background: var(--verre-sombre); border: 1px solid rgba(140,88,58,.4); border-radius: 20px; padding: 18px;
+  transition: border-color .3s, background .3s; }
+.mission.faite { border-color: var(--or); background: linear-gradient(180deg, rgba(139,30,50,.55), rgba(74,12,23,.55)); }
+.mission .texte { font-size: 16px; line-height: 1.5; }
+.mission .bas { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; gap: 10px; }
+.puce { font-size: 10px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--champagne); }
+.coche { padding: 8px 14px; border-radius: 16px; border: 1px solid rgba(197,139,107,.55); font-size: 11px; font-weight: 500;
+  letter-spacing: .15em; text-transform: uppercase; color: var(--or); transition: transform .45s var(--ressort), background .3s; }
+.coche:active { transform: scale(.9); transition: transform .08s; }
+.faite .coche { background: var(--metal); color: var(--noir); border-color: transparent; }
+.pop { animation: pop .5s var(--ressort); }
+@keyframes pop { from { transform: scale(.86); } to { transform: scale(1); } }
+
+.bloc { border-left: 2px solid var(--cuivre); padding: 4px 0 4px 14px; }
+.bloc .surtitre { color: var(--or); }
+.italique { font-style: italic; color: var(--or); }
+.prenom { font-weight: 300; font-size: 34px; letter-spacing: .08em; color: var(--or); }
+.regles { font-size: 13px; color: var(--champagne); line-height: 1.55; }
+.regles b { color: var(--ivoire); font-weight: 500; }
+canvas.eclats { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="fond"></div>
+<main id="app"></main>
+<canvas class="eclats" id="eclats"></canvas>
+<script src="chiffre.js"></script>
+<script>
+'use strict';
+const app = document.getElementById('app');
+const CLE = 'piment-dossier', CLE_CODE = 'piment-code', CLE_FAITES = 'piment-faites';
+const stock = {
+  lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  ecrire(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} },
+};
+const ICONES = {
+  cadenas: '<rect x="5" y="10.5" width="14" height="10" rx="1.6"/><path d="M8,10.5 V7.6 A4,4 0 0 1 16,7.6 V10.5 M12,14.4 V16.6"/>',
+  dossier: '<path d="M3,7 V18.5 A1.5,1.5 0 0,0 4.5,20 H19.5 A1.5,1.5 0 0,0 21,18.5 V9 A1.5,1.5 0 0,0 19.5,7.5 H11.5 L9.5,5 H4.5 A1.5,1.5 0 0,0 3,6.5 Z"/><circle cx="12" cy="14" r="2.8"/>',
+  masque: '<path d="M2.5,9 C5,7.5 9,7.8 12,10 C15,7.8 19,7.5 21.5,9 C21.6,13 19.5,16 16.5,16 C14.3,16 13,14.6 12,13.2 C11,14.6 9.7,16 7.5,16 C4.5,16 2.4,13 2.5,9 Z"/>',
+};
+
+// ── Petits outils ──
+function el(tag, attrs, ...enfants) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const c of enfants.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+function icone(nom) { const d = el('div', { class: 'icone' }); d.innerHTML = '<svg viewBox="0 0 24 24">' + ICONES[nom] + '</svg>'; return d; }
+let rang = 0;
+function cascade(e) {
+  e.classList.add('entree'); e.style.animationDelay = (rang++ * 70) + 'ms';
+  // Une fois arrivé, l'élément garde son état final : les autres animations (pop) peuvent s'y appliquer.
+  e.addEventListener('animationend', function fin(ev) {
+    if (ev.animationName !== 'entree' || ev.target !== e) return;
+    e.classList.remove('entree'); e.style.animationDelay = ''; e.removeEventListener('animationend', fin);
+  });
+  return e;
+}
+function vibrer(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+
+// ── Éclats dorés ──
+const toile = document.getElementById('eclats'), ctx = toile.getContext('2d');
+function eclats(x, y, nombre = 46, force = 1) {
+  const dpr = window.devicePixelRatio || 1;
+  toile.width = innerWidth * dpr; toile.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const palette = ['#E5B89B', '#C58B6B', '#F5F2F0', '#C4566B', '#FFD9B8'];
+  const portee = Math.min(innerWidth, innerHeight) * .5 * force;
+  const p = Array.from({ length: nombre }, () => ({
+    a: Math.random() * Math.PI * 2, v: .35 + Math.random() * .65, t: 3 + Math.random() * 5,
+    c: palette[Math.random() * palette.length | 0], r: Math.random() * 720 - 360, carre: Math.random() < .5,
+  }));
+  const debut = performance.now();
+  (function image(t) {
+    const k = Math.min(1, (t - debut) / 1100), d = 1 - Math.pow(1 - k, 3);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.globalAlpha = 1 - k;
+    for (const e of p) {
+      const px = x + Math.cos(e.a) * e.v * portee * d, py = y + Math.sin(e.a) * e.v * portee * d + k * k * portee * .55;
+      const s = e.t * (1 - k * .4);
+      ctx.fillStyle = e.c;
+      if (e.carre) { ctx.save(); ctx.translate(px, py); ctx.rotate(e.r * k * Math.PI / 180); ctx.fillRect(-s / 2, -s / 4, s, s / 2); ctx.restore(); }
+      else { ctx.beginPath(); ctx.arc(px, py, s / 2.4, 0, Math.PI * 2); ctx.fill(); }
+    }
+    if (k < 1) requestAnimationFrame(image); else ctx.clearRect(0, 0, innerWidth, innerHeight);
+  })(debut);
+}
+
+// ── Écrans ──
+function vide(texte) {
+  app.replaceChildren(); rang = 0;
+  app.append(el('div', { class: 'pile centre', style: 'margin-top:22vh' },
+    cascade(icone('dossier')),
+    cascade(el('h1', {}, 'Aucun dossier')),
+    cascade(el('p', { class: 'doux' }, texte)),
+  ));
+}
+
+function verrou(fragment, erreur) {
+  app.replaceChildren(); rang = 0;
+  const champ = el('input', { class: 'champ', type: 'password', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: '· · · ·', 'aria-label': 'Code' });
+  const retenir = el('input', { type: 'checkbox' }); retenir.checked = true;
+  const msg = el('p', { class: 'erreur' }, erreur || '');
+  const carte = el('form', { class: 'verre pile centre' },
+    icone('cadenas'),
+    el('div', { class: 'surtitre' }, 'Piment'),
+    el('h1', {}, 'Dossier confidentiel'),
+    el('p', { class: 'doux' }, 'Entre le code que vous avez convenu ensemble.'),
+    champ,
+    el('label', { class: 'case' }, retenir, 'Se souvenir sur ce téléphone'),
+    msg,
+    el('button', { class: 'bouton', type: 'submit' }, 'Ouvrir'),
+  );
+  carte.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const code = champ.value;
+    if (!code.trim()) return;
+    msg.textContent = 'Ouverture…';
+    try {
+      const d = await PimentDossier.dechiffrer(fragment, code);
+      if (retenir.checked) stock.ecrire(CLE_CODE, code);
+      champ.blur();
+      dossier(d, fragment);
+    } catch (e) {
+      msg.textContent = 'Ce n’est pas le bon code.';
+      vibrer(80);
+      carte.classList.remove('secoue'); void carte.offsetWidth; carte.classList.add('secoue');
+    }
+  });
+  app.append(el('div', { style: 'margin-top:12vh' }, cascade(carte)));
+  setTimeout(() => champ.focus(), 400);
+}
+
+function formatDuree(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
+  const d2 = (n) => String(n).padStart(2, '0');
+  return h > 0 ? h + ' h ' + d2(m) + ' min' : d2(m) + ':' + d2(r);
+}
+
+let minuterie = null;
+function dossier(d, fragment) {
+  app.replaceChildren(); rang = 0; clearInterval(minuterie);
+  const faites = new Set(JSON.parse(stock.lire(CLE_FAITES + ':' + fragment.slice(1, 23)) || '[]'));
+  const sauver = () => stock.ecrire(CLE_FAITES + ':' + fragment.slice(1, 23), JSON.stringify([...faites]));
+  const titre = { mission: 'Mission secrète', alterego: 'Alter Ego', double: 'Double Jeu' }[d.type] || 'Dossier';
+  const pile = el('div', { class: 'pile' });
+  app.append(pile);
+
+  pile.append(cascade(el('div', { class: 'centre' },
+    el('div', { class: 'surtitre' }, 'Piment · ' + titre),
+    el('h1', {}, d.type === 'mission' ? 'Agent ' + d.agent : 'Dossier'),
+    el('p', { class: 'or', style: 'margin-top:4px' }, d.nom),
+    el('div', { class: 'tampon' }, 'CONFIDENTIEL'),
+  )));
+  setTimeout(() => vibrer(30), 650);
+
+  if (d.fin) {
+    const chrono = el('div', { class: 'chrono' });
+    const etiquette = el('div', { class: 'surtitre' });
+    const sous = el('p', { class: 'doux' });
+    const maj = () => {
+      const reste = d.fin - Date.now();
+      etiquette.textContent = reste > 0 ? 'Infiltration en cours' : 'Temps écoulé';
+      chrono.textContent = reste > 0 ? formatDuree(reste) : 'Dossier clos';
+      sous.textContent = reste > 0 ? 'Vis normalement. Accomplis tes missions sans te faire repérer par ' + d.autre + '.' : 'Place à la révélation finale, ensemble.';
+    };
+    maj(); minuterie = setInterval(maj, 1000);
+    pile.append(cascade(el('div', { class: 'verre centre' }, etiquette, chrono, sous)));
+  }
+
+  if (d.univers) {
+    pile.append(cascade(el('div', { class: 'verre pile centre' },
+      el('div', { class: 'surtitre' }, 'Le décor'),
+      el('h1', { style: 'font-size:20px' }, d.univers.titre),
+      el('p', { class: 'italique' }, d.univers.accroche),
+      el('p', {}, d.univers.contexte),
+    )));
+  }
+  if (d.identite) {
+    const id = d.identite;
+    pile.append(cascade(el('div', { class: 'verre pile' },
+      el('div', { class: 'surtitre' }, 'Identité secrète'),
+      el('div', { class: 'prenom' }, id.prenom),
+      el('p', { class: 'or' }, id.personnage),
+      el('p', {}, id.metier + '. ' + id.description),
+    )));
+    pile.append(cascade(el('div', { class: 'verre pile' },
+      el('div', { class: 'bloc' }, el('div', { class: 'surtitre' }, 'Ton secret'), el('p', { style: 'margin-top:6px' }, id.secret)),
+      el('div', { class: 'bloc' }, el('div', { class: 'surtitre' }, 'Ton objectif'), el('p', { style: 'margin-top:6px' }, id.objectif)),
+    )));
+  }
+
+  if (d.missions && d.missions.length) {
+    pile.append(cascade(el('div', { class: 'surtitre', style: 'margin-top:22px' }, 'Tes missions')));
+    d.missions.forEach((m, i) => {
+      const coche = el('button', { class: 'coche', type: 'button' });
+      const carte = el('div', { class: 'mission' },
+        el('p', { class: 'texte' }, m.t),
+        el('div', { class: 'bas' }, el('span', { class: 'puce' }, m.d + (d.competition ? ' · ' + m.p + ' pts' : '')), coche),
+      );
+      const maj = () => { const f = faites.has(i); carte.classList.toggle('faite', f); coche.textContent = f ? 'Réussie' : 'À faire'; };
+      coche.addEventListener('click', () => {
+        if (faites.has(i)) faites.delete(i); else {
+          faites.add(i);
+          const r = carte.getBoundingClientRect();
+          eclats(r.left + r.width / 2, r.top + r.height / 2, 32, .8); vibrer([20, 40, 20]);
+          carte.classList.remove('pop'); void carte.offsetWidth; carte.classList.add('pop');
+        }
+        sauver(); maj();
+      });
+      maj();
+      pile.append(cascade(carte));
+    });
+    pile.append(cascade(el('p', { class: 'doux', style: 'font-size:12px' },
+      'Tes coches restent sur ce téléphone, rien n’est envoyé. Les points se comptent ensemble à la révélation.')));
+  }
+
+  pile.append(cascade(el('div', { class: 'verre regles' },
+    el('div', { class: 'surtitre', style: 'margin-bottom:8px' }, 'Les règles'),
+    el('p', {}, el('b', {}, 'Aucune obligation : '), 'tu peux passer une mission sans te justifier.'),
+    el('p', {}, el('b', {}, '« Stop » '), 'arrête le jeu immédiatement, pour l’un comme pour l’autre.'),
+    el('p', {}, 'Le secret concerne les objectifs du jeu, jamais le consentement.'),
+  )));
+  pile.append(cascade(el('button', { class: 'secondaire', type: 'button', style: 'margin-top:22px', onclick: () => {
+    stock.ecrire(CLE_CODE, null); clearInterval(minuterie); verrou(fragment);
+  } }, 'Fermer et oublier le code')));
+}
+
+// ── Démarrage : le dossier vient du lien, sinon du dernier reçu ──
+async function demarrer() {
+  let fragment = location.hash.slice(1);
+  if (fragment) {
+    stock.ecrire(CLE, fragment);
+    // Le contenu ne reste pas dans l'historique ni dans l'adresse affichée.
+    history.replaceState(null, '', location.pathname);
+  } else fragment = stock.lire(CLE);
+  if (!fragment) return vide('Ton dossier arrivera par SMS au début de la prochaine partie.');
+  if (!(window.crypto && crypto.subtle && window.DecompressionStream)) return vide('Ce navigateur est trop ancien : mets ton téléphone à jour pour ouvrir le dossier.');
+  const code = stock.lire(CLE_CODE);
+  if (code) {
+    try { return dossier(await PimentDossier.dechiffrer(fragment, code), fragment); } catch (e) { stock.ecrire(CLE_CODE, null); }
+  }
+  verrou(fragment);
+}
+addEventListener('hashchange', demarrer);
+demarrer();
+</script>
+</body>
+</html>

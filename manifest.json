@@ -1,0 +1,9 @@
+{
+  "name": "Dossier",
+  "short_name": "Dossier",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0A0A0D",
+  "theme_color": "#0A0A0D",
+  "icons": [{ "src": "icone.png", "sizes": "512x512", "type": "image/png" }]
+}
