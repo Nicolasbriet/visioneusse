@@ -126,7 +126,7 @@ canvas.eclats { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 <script>
 'use strict';
 const app = document.getElementById('app');
-const CLE = 'piment-dossier', CLE_DEFI = 'piment-defi', CLE_ATTENTE = 'piment-attente', CLE_CODE = 'piment-code', CLE_FAITES = 'piment-faites';
+const CLE = 'piment-dossier', CLE_DEFI = 'piment-defi', CLE_ATTENTE = 'piment-attente', CLE_DERNIER = 'piment-dernier', CLE_CODE = 'piment-code', CLE_FAITES = 'piment-faites';
 const stock = {
   lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   ecrire(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} },
@@ -338,6 +338,7 @@ function nouvelleVersion() {
 // Chaque type est rangé à part : un défi n'efface pas le dossier de mission en cours.
 function afficher(d, fragment) {
   stock.ecrire(d.type === 'defi' ? CLE_DEFI : CLE, fragment);
+  stock.ecrire(CLE_DERNIER, fragment);
   stock.ecrire(CLE_ATTENTE, null);
   try { sessionStorage.removeItem('piment-recharge'); } catch (e) {}
   window.scrollTo(0, 0);
@@ -397,12 +398,14 @@ async function demarrer() {
     stock.ecrire(CLE_ATTENTE, fragment);
     // Le contenu ne reste pas dans l'historique ni dans l'adresse affichée.
     history.replaceState(null, '', location.pathname);
-  } else fragment = stock.lire(CLE_ATTENTE) || stock.lire(CLE) || stock.lire(CLE_DEFI);
+  } else fragment = stock.lire(CLE_ATTENTE) || stock.lire(CLE_DERNIER) || stock.lire(CLE) || stock.lire(CLE_DEFI);
   if (!fragment) return vide('Tes dossiers et tes défis arriveront ici, par SMS.');
   if (!(window.crypto && crypto.subtle && window.DecompressionStream)) return vide('Ce navigateur est trop ancien : mets ton téléphone à jour pour ouvrir le dossier.');
   ouvrir(fragment);
 }
 addEventListener('hashchange', demarrer);
+// Mode hors connexion : après une première ouverture, la page s'ouvre même sans réseau.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 demarrer();
 </script>
 </body>
