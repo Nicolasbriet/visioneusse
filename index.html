@@ -122,7 +122,7 @@ canvas.eclats { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 <div class="fond"></div>
 <main id="app"></main>
 <canvas class="eclats" id="eclats"></canvas>
-<script src="chiffre.js"></script>
+<script src="chiffre.js?v=3"></script>
 <script>
 'use strict';
 const app = document.getElementById('app');
@@ -328,12 +328,22 @@ function dossier(d, fragment) {
   } }, 'Fermer et oublier le code')));
 }
 
+// Contenu d'un type inconnu : la page en cache est plus ancienne que l'appli. On recharge une fois.
+function nouvelleVersion() {
+  let deja = true; try { deja = sessionStorage.getItem('piment-recharge'); } catch (e) {}
+  if (!deja) { try { sessionStorage.setItem('piment-recharge', '1'); } catch (e) {} location.replace(location.pathname + '?v=' + Date.now()); return; }
+  vide('La page n\u2019est pas à jour. Ferme-la complètement puis rouvre le lien dans quelques minutes.');
+}
+
 // Chaque type est rangé à part : un défi n'efface pas le dossier de mission en cours.
 function afficher(d, fragment) {
   stock.ecrire(d.type === 'defi' ? CLE_DEFI : CLE, fragment);
   stock.ecrire(CLE_ATTENTE, null);
+  try { sessionStorage.removeItem('piment-recharge'); } catch (e) {}
   window.scrollTo(0, 0);
-  if (d.type === 'defi') defi(d, fragment); else dossier(d, fragment);
+  if (d.type === 'defi') defi(d, fragment);
+  else if (['mission', 'alterego', 'double'].includes(d.type)) dossier(d, fragment);
+  else nouvelleVersion();
 }
 
 async function ouvrir(fragment) {
